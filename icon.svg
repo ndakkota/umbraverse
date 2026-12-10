@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Fundo gradiente pastel kawaii -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD6E8"/>
+      <stop offset="50%" stop-color="#E7D6F7"/>
+      <stop offset="100%" stop-color="#CFE6FF"/>
+    </linearGradient>
+
+    <!-- Gradiente do capuz caramelo -->
+    <radialGradient id="hoodGrad" cx="42%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#EE9F58"/>
+      <stop offset="100%" stop-color="#C87630"/>
+    </radialGradient>
+
+    <!-- Sombra suave -->
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#855C98" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo arredondado estilo app -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Borda interna sutil brilhante -->
+  <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-opacity="0.75"/>
+
+  <!-- Brilhos/estrelinhas decorativas -->
+  <g fill="#FFFDF9" opacity="0.92">
+    <path d="M96 92 Q96 112 116 112 Q96 112 96 132 Q96 112 76 112 Q96 112 96 92 Z"/>
+    <path d="M418 104 Q418 122 436 122 Q418 122 418 140 Q418 122 400 122 Q418 122 418 104 Z"/>
+    <circle cx="84" cy="340" r="7" fill="#FFE28A"/>
+    <circle cx="430" cy="310" r="8" fill="#FFFDF9"/>
+  </g>
+
+  <!-- Personagem Lumi centralizada -->
+  <g transform="translate(256, 305)" filter="url(#softShadow)">
+    <!-- Linha de apoio sob as patinhas -->
+    <line x1="-185" y1="74" x2="185" y2="74" stroke="#9A6B3F" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Orelha esquerda de coelhinho -->
+    <g transform="translate(-76, -78) rotate(-14)">
+      <ellipse cx="0" cy="-48" rx="40" ry="84" fill="#D9863E" stroke="#5C3D2E" stroke-width="9"/>
+      <ellipse cx="0" cy="-45" rx="19" ry="52" fill="#F2C094"/>
+    </g>
+
+    <!-- Orelha direita de coelhinho -->
+    <g transform="translate(76, -78) rotate(14)">
+      <ellipse cx="0" cy="-48" rx="40" ry="84" fill="#D9863E" stroke="#5C3D2E" stroke-width="9"/>
+      <ellipse cx="0" cy="-45" rx="19" ry="52" fill="#F2C094"/>
+    </g>
+
+    <!-- Capuz caramelo -->
+    <ellipse cx="0" cy="-4" rx="166" ry="122" fill="url(#hoodGrad)" stroke="#5C3D2E" stroke-width="10"/>
+
+    <!-- Rostinho do ursinho/coelhinho no topo do capuz -->
+    <circle cx="-38" cy="-80" r="12" fill="#5C3D2E"/>
+    <circle cx="38" cy="-80" r="12" fill="#5C3D2E"/>
+    <circle cx="-42" cy="-84" r="4.5" fill="#FFFDF9"/>
+    <circle cx="34" cy="-84" r="4.5" fill="#FFFDF9"/>
+
+    <!-- Focinho creme no topo -->
+    <ellipse cx="0" cy="-56" rx="35" ry="25" fill="#F7EBA8" stroke="#5C3D2E" stroke-width="7"/>
+    <ellipse cx="0" cy="-63" rx="12" ry="7" fill="#5C3D2E"/>
+    <circle cx="0" cy="-50" r="4.5" fill="#5C3D2E"/>
+
+    <!-- Bochechas do capuz -->
+    <ellipse cx="-70" cy="-62" rx="19" ry="12" fill="#FFB8D6"/>
+    <ellipse cx="70" cy="-62" rx="19" ry="12" fill="#FFB8D6"/>
+
+    <!-- Laço rosa pastel esquerdo -->
+    <g transform="translate(-76, -42) rotate(-14)">
+      <path d="M-6 0 Q-48 -28 -48 0 Q-48 28 -6 3 Z" fill="#FFC2DC" stroke="#5C3D2E" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M6 0 Q48 -28 48 0 Q48 28 6 3 Z" fill="#FFC2DC" stroke="#5C3D2E" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="-14" y="-14" width="28" height="28" rx="10" fill="#FFA8CE" stroke="#5C3D2E" stroke-width="7"/>
+    </g>
+
+    <!-- Laço rosa pastel direito -->
+    <g transform="translate(76, -42) rotate(14)">
+      <path d="M-6 0 Q-48 -28 -48 0 Q-48 28 -6 3 Z" fill="#FFC2DC" stroke="#5C3D2E" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M6 0 Q48 -28 48 0 Q48 28 6 3 Z" fill="#FFC2DC" stroke="#5C3D2E" stroke-width="7" stroke-linejoin="round"/>
+      <rect x="-14" y="-14" width="28" height="28" rx="10" fill="#FFA8CE" stroke="#5C3D2E" stroke-width="7"/>
+    </g>
+
+    <!-- Rosto branco cremoso da Lumi -->
+    <ellipse cx="0" cy="38" rx="132" ry="56" fill="#FFFDF9" stroke="#5C3D2E" stroke-width="8.5"/>
+
+    <!-- Topinho fofo de franja -->
+    <circle cx="-12" cy="-19" r="18" fill="#FFFDF9" stroke="#E5D5CA" stroke-width="4.5"/>
+    <circle cx="12" cy="-19" r="18" fill="#FFFDF9" stroke="#E5D5CA" stroke-width="4.5"/>
+
+    <!-- Olho esquerdo com cílios e brilho de coração -->
+    <g transform="translate(-52, 40)">
+      <ellipse cx="-7" cy="-21" rx="28" ry="11" transform="rotate(-14 -7 -21)" fill="#5C3D2E"/>
+      <ellipse cx="0" cy="0" rx="25" ry="28" fill="#5C3D2E"/>
+      <path d="M-8 -13 C-16 -22 -21 -12 -8 -3 C5 -12 0 -22 -8 -13 Z" fill="#FFFDF9"/>
+      <circle cx="11" cy="9" r="6.5" fill="#FFFDF9"/>
+    </g>
+
+    <!-- Olho direito com cílios e brilho de coração -->
+    <g transform="translate(52, 40)">
+      <ellipse cx="7" cy="-21" rx="28" ry="11" transform="rotate(14 7 -21)" fill="#5C3D2E"/>
+      <ellipse cx="0" cy="0" rx="25" ry="28" fill="#5C3D2E"/>
+      <path d="M-8 -13 C-16 -22 -21 -12 -8 -3 C5 -12 0 -22 -8 -13 Z" fill="#FFFDF9"/>
+      <circle cx="11" cy="9" r="6.5" fill="#FFFDF9"/>
+    </g>
+
+    <!-- Narizinho rosa pastel -->
+    <ellipse cx="0" cy="56" rx="19" ry="12" fill="#FFB5CE"/>
+
+    <!-- Patinha esquerda apoiada -->
+    <g transform="translate(-108, 74) rotate(-8)">
+      <ellipse cx="0" cy="0" rx="40" ry="30" fill="#FFFDF9" stroke="#5C3D2E" stroke-width="8.5"/>
+      <line x1="-13" y1="7" x2="-13" y2="26" stroke="#9A6B3F" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="13" y1="7" x2="13" y2="26" stroke="#9A6B3F" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Patinha direita apoiada -->
+    <g transform="translate(108, 74) rotate(8)">
+      <ellipse cx="0" cy="0" rx="40" ry="30" fill="#FFFDF9" stroke="#5C3D2E" stroke-width="8.5"/>
+      <line x1="-13" y1="7" x2="-13" y2="26" stroke="#9A6B3F" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="13" y1="7" x2="13" y2="26" stroke="#9A6B3F" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UMBRA VERSE - Gumber Bears (LenaMiu)</title>
+    <!-- Metatags e ícones personalizados para salvar na tela inicial (iOS, Android e Desktop) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="UMBRA VERSE">
+    <meta name="application-name" content="UMBRA VERSE">
+    <meta name="theme-color" content="#FFE6F1">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" id="apple-touch-icon" href="icon.svg">
+    <!-- Fontes arredondadas e manuscritas para o estilo pastel kawaii -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-pastel: #FFD6E8;
+            --pink-deep: #FF9EC7;
+            --lilac-pastel: #E2D4F0;
+            --lilac-deep: #B89AD8;
+            --blue-pastel: #D4E8FF;
+            --cream-pearl: #FFFDF9;
+            --choco-brown: #5C3D2E;
+            --choco-light: #8A624E;
+            --caramel: #E59853;
+            --gold-star: #F4C95D;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(180deg, #FFE6F1 0%, #EDE2FA 48%, #DCEEFF 100%);
+            color: var(--choco-brown);
+        }
+
+        /* Container principal do jogo */
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Canvas ocupa 100% da tela e adapta-se a qualquer resolução */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        /* HUD Superior durante a partida */
+        .hud-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            background: rgba(255, 253, 249, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid #E5C9EC;
+            border-radius: 999px;
+            padding: 6px 14px;
+            box-shadow: 0 4px 12px rgba(143, 108, 156, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.98rem;
+            color: var(--choco-brown);
+        }
+
+        .hud-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9A7B9E;
+            font-weight: 700;
+        }
+
+        .hud-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--choco-brown);
+        }
+
+        .combo-badge {
+            background: linear-gradient(135deg, #FFD6E8, #E2D4F0);
+            border: 2px solid #FFFFFF;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #6D456C;
+            box-shadow: 0 3px 10px rgba(184, 154, 216, 0.35);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.2s ease;
+        }
+
+        .combo-badge.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .hud-btn {
+            pointer-events: auto;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 253, 249, 0.9);
+            border: 2px solid #E5C9EC;
+            color: var(--choco-brown);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(143, 108, 156, 0.18), inset 0 2px 4px #FFFFFF;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        .hud-btn:hover {
+            transform: translateY(-2px) scale(1.04);
+            background: #FFF7FB;
+        }
+
+        .hud-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Overlays de Menu Inicial e Game Over */
+        .screen-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(244, 234, 252, 0.52);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 20;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .screen-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Cartão principal kawaii */
+        .kawaii-card {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(252, 243, 255, 0.95) 100%);
+            border: 3px solid #DFC2E8;
+            border-radius: 34px;
+            padding: 24px 22px 26px;
+            text-align: center;
+            box-shadow:
+                0 20px 45px rgba(133, 98, 152, 0.22),
+                0 6px 0 #D2B2DE,
+                0 0 0 6px rgba(255, 214, 232, 0.45),
+                inset 0 3px 8px #FFFFFF;
+            animation: cardFloatIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes cardFloatIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Letras balão peroladas estilo UMBRA VERSE - GUMBER BEARS */
+        .title-logo-wrap {
+            position: relative;
+            margin-bottom: 6px;
+            line-height: 1.02;
+        }
+
+        .bubble-title {
+            display: inline-block;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.75rem, 6.6vw, 2.55rem);
+            letter-spacing: 1.5px;
+            background: linear-gradient(180deg, #FFC2DE 0%, #E7D6F7 52%, #C9E2FF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 2px #7A5C8A;
+            filter: drop-shadow(0 4px 0 rgba(167, 136, 184, 0.38)) drop-shadow(0 7px 12px rgba(135, 98, 156, 0.22));
+        }
+
+        .bubble-subtitle {
+            display: inline-block;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.5rem, 5.8vw, 2.2rem);
+            letter-spacing: 1.5px;
+            background: linear-gradient(180deg, #FFD0E6 0%, #EAD9F8 52%, #CFE6FF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 1.8px #7A5C8A;
+            filter: drop-shadow(0 3px 0 rgba(167, 136, 184, 0.35)) drop-shadow(0 6px 10px rgba(135, 98, 156, 0.2));
+            margin-top: 2px;
+        }
+
+        .brand-script {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.35rem;
+            color: #9C79B3;
+            margin-top: 4px;
+            text-shadow: 0 2px 0 #FFFFFF;
+        }
+
+        .lumi-preview-box {
+            width: 124px;
+            height: 128px;
+            margin: 6px auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0 16px;
+            text-align: left;
+        }
+
+        .rule-item {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1.5px solid #EAD6F0;
+            border-radius: 18px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--choco-brown);
+            box-shadow: inset 0 1px 2px #FFFFFF;
+        }
+
+        .rule-icon-canvas {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .kawaii-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 260px;
+            padding: 14px 28px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #FFFDF9;
+            background: linear-gradient(180deg, #FFB0D4 0%, #D995D6 100%);
+            border: 2.5px solid #FFFFFF;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow:
+                0 8px 20px rgba(212, 134, 188, 0.45),
+                0 4px 0 #9D74B5,
+                inset 0 2px 5px rgba(255, 255, 255, 0.7);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .kawaii-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 10px 24px rgba(212, 134, 188, 0.55),
+                0 5px 0 #9D74B5,
+                inset 0 2px 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .kawaii-btn:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 3px 10px rgba(212, 134, 188, 0.35),
+                0 1px 0 #9D74B5;
+        }
+
+        .controls-hint {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #8C6D94;
+            font-weight: 500;
+        }
+
+        /* Controles de toque discretos para celular */
+        .mobile-touch-controls {
+            display: none;
+            position: absolute;
+            bottom: 16px;
+            left: 18px;
+            right: 18px;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        .touch-move-btn {
+            pointer-events: auto;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(255, 253, 249, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 2px solid #E5C9EC;
+            color: var(--choco-brown);
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(143, 108, 156, 0.2), inset 0 2px 4px #FFFFFF;
+            touch-action: none;
+        }
+
+        .touch-move-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 214, 232, 0.9);
+        }
+
+        @media (hover: none), (pointer: coarse), (max-width: 768px) {
+            .mobile-touch-controls.active {
+                display: flex;
+            }
+        }
+
+        .score-summary {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin: 16px 0 20px;
+            background: rgba(248, 239, 253, 0.85);
+            border: 2px solid #E3C9ED;
+            border-radius: 22px;
+            padding: 14px 10px;
+        }
+
+        .summary-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .summary-num {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--choco-brown);
+            line-height: 1.1;
+        }
+
+        .new-record-badge {
+            display: none;
+            margin-top: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #FFE28A, #FFD6E8);
+            border: 1.5px solid #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #6E472B;
+        }
+
+        .new-record-badge.show {
+            display: inline-block;
+        }
+
+        @media (max-width: 420px) {
+            .hud-layer {
+                padding: 10px 12px;
+            }
+            .hud-pill {
+                padding: 5px 10px;
+                font-size: 0.88rem;
+            }
+            .hud-value {
+                font-size: 0.98rem;
+            }
+            .kawaii-card {
+                padding: 20px 16px 22px;
+                border-radius: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Canvas principal do jogo -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HUD Superior -->
+        <div class="hud-layer" id="hud">
+            <div class="hud-group">
+                <div class="hud-pill">
+                    <span class="hud-label">Pontos</span>
+                    <span class="hud-value" id="hud-score">0</span>
+                </div>
+                <div class="hud-pill" id="hud-best-pill">
+                    <span class="hud-label">Recorde</span>
+                    <span class="hud-value" id="hud-best">0</span>
+                </div>
+                <div class="hud-pill" id="hud-lives-pill">
+                    <span class="hud-label">Vidas</span>
+                    <span class="hud-value" id="hud-lives">♥♥♥</span>
+                </div>
+                <div class="combo-badge" id="hud-combo">x1</div>
+            </div>
+
+            <div class="hud-group">
+                <button class="hud-btn" id="btn-sound" title="Ativar/Desativar Som" aria-label="Som">
+                    <svg id="icon-sound-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C3D2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFD6E8"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <svg id="icon-sound-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C3D2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#E2D4F0"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                </button>
+                <button class="hud-btn" id="btn-pause" title="Menu / Pausar" aria-label="Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C3D2E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="7" x2="20" y2="7"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="17" x2="20" y2="17"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Botões laterais de apoio no celular -->
+        <div class="mobile-touch-controls" id="mobile-controls">
+            <button type="button" class="touch-move-btn" id="btn-left" aria-label="Mover para a esquerda">‹</button>
+            <button type="button" class="touch-move-btn" id="btn-right" aria-label="Mover para a direita">›</button>
+        </div>
+
+        <!-- Tela Inicial -->
+        <div class="screen-overlay" id="start-screen">
+            <div class="kawaii-card">
+                <div class="title-logo-wrap">
+                    <div class="bubble-title">UMBRA VERSE</div>
+                    <div class="bubble-subtitle">GUMBER BEARS</div>
+                    <div class="brand-script">LenaMiu</div>
+                </div>
+
+                <div class="lumi-preview-box">
+                    <canvas id="lumiPreviewCanvas" width="140" height="145"></canvas>
+                </div>
+
+                <div class="rules-grid">
+                    <div class="rule-item">
+                        <canvas class="rule-icon-canvas" id="icon-bear" width="32" height="32"></canvas>
+                        <span>Ursinho <b>+10</b></span>
+                    </div>
+                    <div class="rule-item">
+                        <canvas class="rule-icon-canvas" id="icon-boba" width="32" height="32"></canvas>
+                        <span>Bubble Tea <b>+20</b></span>
+                    </div>
+                    <div class="rule-item">
+                        <canvas class="rule-icon-canvas" id="icon-butterfly" width="32" height="32"></canvas>
+                        <span>Borboleta <b>+30</b></span>
+                    </div>
+                    <div class="rule-item">
+                        <canvas class="rule-icon-canvas" id="icon-rainbow" width="32" height="32"></canvas>
+                        <span>Arco-Íris <b>+50</b></span>
+                    </div>
+                </div>
+
+                <button class="kawaii-btn" id="btn-start">Jogar com a Lumi ✨</button>
+                <p class="controls-hint">Arraste ou toque na tela • Setas ← → ou A / D no teclado</p>
+            </div>
+        </div>
+
+        <!-- Tela de Game Over (Modo Clássico) -->
+        <div class="screen-overlay hidden" id="gameover-screen">
+            <div class="kawaii-card">
+                <div class="title-logo-wrap">
+                    <div class="bubble-title" style="font-size: clamp(1.7rem, 6.5vw, 2.3rem);">FIM DE JOGO</div>
+                    <div class="brand-script">Lumi • LenaMiu</div>
+                </div>
+
+                <div class="score-summary">
+                    <div class="summary-col">
+                        <span class="hud-label">Pontuação</span>
+                        <span class="summary-num" id="final-score">0</span>
+                    </div>
+                    <div style="width: 2px; background: #E3C9ED; border-radius: 2px;"></div>
+                    <div class="summary-col">
+                        <span class="hud-label">Recorde</span>
+                        <span class="summary-num" id="final-best">0</span>
+                        <span class="new-record-badge" id="new-record-badge">Novo Recorde! ✨</span>
+                    </div>
+                </div>
+
+                <button class="kawaii-btn" id="btn-restart">Jogar Novamente</button>
+                <div style="margin-top: 10px;">
+                    <button type="button" id="btn-back-menu" style="background:none;border:none;color:#8C6D94;font-family:'Fredoka',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;text-decoration:underline;">
+                        Voltar ao início
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * UMBRA VERSE - GUMBER BEARS (LENAMIU)
+         * Jogo kawaii em HTML5 Canvas + Web Audio API com a mascote Lumi
+         * ============================================================================
+         */
+
+        class KawaiiAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playCollect(combo = 1, isSpecial = false) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const pitchBoost = Math.min(combo - 1, 8) * 35;
+                const baseFreq = (isSpecial ? 660 : 520) + pitchBoost;
+
+                this._playTone(baseFreq, baseFreq * 1.25, now, 0.14, 'sine', 0.16);
+                if (isSpecial) {
+                    this._playTone(baseFreq * 1.5, baseFreq * 2, now + 0.06, 0.18, 'triangle', 0.12);
+                }
+            }
+
+            playHit() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                this._playTone(230, 115, now, 0.22, 'sawtooth', 0.10);
+                this._playTone(170, 85, now + 0.04, 0.24, 'sine', 0.14);
+            }
+
+            playGameOver() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const notes = [440, 392, 349.23, 293.66];
+                notes.forEach((freq, idx) => {
+                    this._playTone(freq, freq * 0.96, now + idx * 0.14, 0.22, 'triangle', 0.13);
+                });
+            }
+
+            _playTone(startFreq, endFreq, startTime, duration, type, volume) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(startFreq, startTime);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), startTime + duration);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration + 0.02);
+            }
+        }
+
+        const audio = new KawaiiAudioEngine();
+
+        const STATE = {
+            MENU: 'MENU',
+            PLAYING: 'PLAYING',
+            GAMEOVER: 'GAMEOVER'
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const hudScoreEl = document.getElementById('hud-score');
+        const hudBestEl = document.getElementById('hud-best');
+        const hudLivesEl = document.getElementById('hud-lives');
+        const hudComboEl = document.getElementById('hud-combo');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('gameover-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalBestEl = document.getElementById('final-best');
+        const newRecordBadge = document.getElementById('new-record-badge');
+        const mobileControlsEl = document.getElementById('mobile-controls');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        let gameState = STATE.MENU;
+        let score = 0;
+        let bestScore = 0;
+        let lives = 3;
+        let combo = 1;
+        let comboTimer = 0;
+        let elapsedTime = 0;
+        let spawnTimer = 0.4;
+        let speedBoostTimer = 0;
+        let screenShake = 0;
+        let lastFrameTime = 0;
+        let isPointerDown = false;
+
+        try {
+            const savedBest = localStorage.getItem('umbraverse_gumber_best');
+            if (savedBest) bestScore = parseInt(savedBest, 10) || 0;
+        } catch (e) {
+            bestScore = 0;
+        }
+
+        const lumi = {
+            x: width / 2,
+            targetX: width / 2,
+            y: height - 92,
+            vx: 0,
+            radiusX: 36,
+            radiusY: 34,
+            tilt: 0,
+            squashX: 1,
+            squashY: 1,
+            invulnTimer: 0,
+            happyTimer: 0
+        };
+
+        const keys = {
+            left: false,
+            right: false
+        };
+
+        let fallingItems = [];
+        let particles = [];
+        let floatingTexts = [];
+        let bgClouds = [];
+        let bgSparkles = [];
+
+        function initBackgroundDecor() {
+            bgClouds = [];
+            const cloudCount = Math.max(4, Math.floor(width / 220));
+            for (let i = 0; i < cloudCount; i++) {
+                bgClouds.push({
+                    x: (width / cloudCount) * i + Math.random() * 80,
+                    y: 70 + Math.random() * (height * 0.48),
+                    scale: 0.65 + Math.random() * 0.55,
+                    speed: 10 + Math.random() * 14,
+                    tint: i % 2 === 0 ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 238, 248, 0.68)'
+                });
+            }
+
+            bgSparkles = [];
+            const sparkleCount = Math.max(16, Math.floor((width * height) / 38000));
+            const sparkleColors = ['#FFFFFF', '#FFE28A', '#FFD6E8', '#E2D4F0'];
+            for (let i = 0; i < sparkleCount; i++) {
+                bgSparkles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * (height * 0.85),
+                    size: 4 + Math.random() * 6,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.5 + Math.random() * 2.2,
+                    color: sparkleColors[i % sparkleColors.length]
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            lumi.y = Math.min(height - 92, Math.max(150, height - 92));
+            lumi.radiusX = width < 480 ? 32 : 38;
+            lumi.radiusY = width < 480 ? 30 : 35;
+
+            const minX = lumi.radiusX + 12;
+            const maxX = width - lumi.radiusX - 12;
+            lumi.x = Math.max(minX, Math.min(maxX, lumi.x || width / 2));
+            lumi.targetX = Math.max(minX, Math.min(maxX, lumi.targetX || width / 2));
+
+            initBackgroundDecor();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function drawRibbon(c, x, y, scale = 1, angle = 0) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(angle);
+            c.scale(scale, scale);
+
+            c.fillStyle = '#FFC2DC';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2;
+
+            // Laço esquerdo
+            c.beginPath();
+            c.moveTo(-2, 0);
+            c.quadraticCurveTo(-15, -9, -15, 0);
+            c.quadraticCurveTo(-15, 9, -2, 1);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            // Laço direito
+            c.beginPath();
+            c.moveTo(2, 0);
+            c.quadraticCurveTo(15, -9, 15, 0);
+            c.quadraticCurveTo(15, 9, 2, 1);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            // Nó central do laço
+            c.fillStyle = '#FFA8CE';
+            c.beginPath();
+            c.roundRect(-4.2, -4.2, 8.4, 8.4, 3.5);
+            c.fill();
+            c.stroke();
+
+            c.restore();
+        }
+
+        function drawLumiAnterior(c, x, y, blink = false, happy = false) {
+            c.save();
+            c.translate(x, y);
+
+            // Sombra suave sob as patinhas da Lumi
+            c.fillStyle = 'rgba(130, 92, 145, 0.16)';
+            c.beginPath();
+            c.ellipse(0, 26, 44, 8, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Orelhas compridas de coelhinho caramelo
+            c.fillStyle = '#D9863E';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.6;
+
+            // Orelha esquerda
+            c.save();
+            c.translate(-22, -24);
+            c.rotate(-0.26);
+            c.beginPath();
+            c.ellipse(0, -14, 11.5, 24, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#F2C094';
+            c.beginPath();
+            c.ellipse(0, -13, 5.5, 15, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            // Orelha direita
+            c.save();
+            c.translate(22, -24);
+            c.rotate(0.26);
+            c.fillStyle = '#D9863E';
+            c.beginPath();
+            c.ellipse(0, -14, 11.5, 24, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#F2C094';
+            c.beginPath();
+            c.ellipse(0, -13, 5.5, 15, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            // Capuz arredondado caramelo
+            const hoodGrad = c.createRadialGradient(-10, -28, 6, 0, -4, 56);
+            hoodGrad.addColorStop(0, '#EA9C56');
+            hoodGrad.addColorStop(1, '#C97832');
+            c.fillStyle = hoodGrad;
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.8;
+            c.beginPath();
+            c.ellipse(0, -2, 48, 36, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Rostinho do ursinho/coelhinho no topo do capuz
+            c.fillStyle = '#5C3D2E';
+            c.beginPath();
+            c.arc(-11, -24, 3.4, 0, Math.PI * 2);
+            c.arc(11, -24, 3.4, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#FFFDF9';
+            c.beginPath();
+            c.arc(-12.2, -25.2, 1.2, 0, Math.PI * 2);
+            c.arc(9.8, -25.2, 1.2, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#F7EBA8';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.ellipse(0, -17, 10, 7.2, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            c.fillStyle = '#5C3D2E';
+            c.beginPath();
+            c.ellipse(0, -19, 3.6, 2.2, 0, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#FFB8D6';
+            c.beginPath();
+            c.ellipse(-20, -19, 5.5, 3.5, 0, 0, Math.PI * 2);
+            c.ellipse(20, -19, 5.5, 3.5, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Laços rosa pastel nas bases das orelhas
+            drawRibbon(c, -22, -13, 0.88, -0.25);
+            drawRibbon(c, 22, -13, 0.88, 0.25);
+
+            // Rosto branco cremoso da Lumi espiando por baixo do capuz
+            c.fillStyle = '#FFFDF9';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.ellipse(0, 11, 38, 17, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Topinho de cabelo/franja fofo na testa
+            c.fillStyle = '#FFFDF9';
+            c.beginPath();
+            c.arc(-3, -5, 6, 0, Math.PI * 2);
+            c.arc(3, -5, 6, 0, Math.PI * 2);
+            c.fill();
+
+            // Olhos grandes castanhos com brilho de coração
+            [-15, 15].forEach((ex) => {
+                if (blink) {
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 2.6;
+                    c.lineCap = 'round';
+                    c.beginPath();
+                    c.arc(ex, 11, 6.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    c.stroke();
+                } else if (happy) {
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 2.8;
+                    c.lineCap = 'round';
+                    c.beginPath();
+                    c.arc(ex, 13, 6.5, Math.PI * 1.12, Math.PI * 1.88);
+                    c.stroke();
+                } else {
+                    c.fillStyle = '#5C3D2E';
+                    c.beginPath();
+                    c.ellipse(ex, 11, 7.2, 8, 0, 0, Math.PI * 2);
+                    c.fill();
+
+                    drawHeart(c, ex - 2.2, 6.2, 0.72, '#FFFDF9');
+
+                    c.fillStyle = '#FFFDF9';
+                    c.beginPath();
+                    c.arc(ex + 3.4, 13.8, 1.9, 0, Math.PI * 2);
+                    c.fill();
+                }
+            });
+
+            // Narizinho rosa pastel
+            c.fillStyle = '#FFADC9';
+            c.beginPath();
+            c.ellipse(0, 15.5, 5.2, 3.4, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Patinhas brancas apoiadas na borda inferior
+            [-31, 31].forEach((px, idx) => {
+                c.save();
+                c.translate(px, 21);
+                c.rotate(idx === 0 ? -0.15 : 0.15);
+                c.fillStyle = '#FFFDF9';
+                c.strokeStyle = '#5C3D2E';
+                c.lineWidth = 2.4;
+                c.beginPath();
+                c.ellipse(0, 0, 11.5, 8.5, 0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+                c.restore();
+            });
+
+            c.restore();
+        }
+
+        function drawHeart(c, x, y, size, fill = '#FFFDF9') {
+            c.save();
+            c.translate(x, y);
+            c.scale(size, size);
+            c.fillStyle = fill;
+            c.beginPath();
+            c.moveTo(0, 2.2);
+            c.bezierCurveTo(-3.5, -1.5, -5.5, 2.5, 0, 6.2);
+            c.bezierCurveTo(5.5, 2.5, 3.5, -1.5, 0, 2.2);
+            c.fill();
+            c.restore();
+        }
+
+        function drawLumiMascot(c, x, y, opts = {}) {
+            const {
+                scaleX = 1,
+                scaleY = 1,
+                tilt = 0,
+                blink = false,
+                happy = false,
+                invuln = false
+            } = opts;
+
+            c.save();
+            c.translate(x, y);
+            c.rotate(tilt);
+            c.scale(scaleX, scaleY);
+
+            if (invuln && Math.floor(Date.now() / 80) % 2 === 0) {
+                c.globalAlpha = 0.55;
+            }
+
+            // Sombra suave e linha de borda da Lumi espiando
+            c.fillStyle = 'rgba(130, 92, 145, 0.16)';
+            c.beginPath();
+            c.ellipse(0, 26, 48, 8, 0, 0, Math.PI * 2);
+            c.fill();
+
+            c.strokeStyle = '#9A6B3F';
+            c.lineWidth = 1.6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(-54, 21);
+            c.lineTo(54, 21);
+            c.stroke();
+
+            // Orelhas de coelhinho caramelo com textura fofinha
+            c.fillStyle = '#D9863E';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.6;
+
+            // Orelha esquerda
+            c.save();
+            c.translate(-22, -22);
+            c.rotate(-0.24);
+            c.beginPath();
+            c.ellipse(0, -14, 11.5, 24, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#F2C094';
+            c.beginPath();
+            c.ellipse(0, -13, 5.5, 15, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            // Orelha direita
+            c.save();
+            c.translate(22, -22);
+            c.rotate(0.24);
+            c.fillStyle = '#D9863E';
+            c.beginPath();
+            c.ellipse(0, -14, 11.5, 24, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#F2C094';
+            c.beginPath();
+            c.ellipse(0, -13, 5.5, 15, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+
+            // Capuz arredondado caramelo
+            const hoodGrad = c.createRadialGradient(-10, -28, 6, 0, -4, 56);
+            hoodGrad.addColorStop(0, '#EA9C56');
+            hoodGrad.addColorStop(1, '#C97832');
+            c.fillStyle = hoodGrad;
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.8;
+            c.beginPath();
+            c.ellipse(0, -1, 48, 35, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Rostinho do ursinho/coelhinho no topo do capuz
+            c.fillStyle = '#5C3D2E';
+            c.beginPath();
+            c.arc(-11, -23, 3.4, 0, Math.PI * 2);
+            c.arc(11, -23, 3.4, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#FFFDF9';
+            c.beginPath();
+            c.arc(-12.2, -24.2, 1.2, 0, Math.PI * 2);
+            c.arc(9.8, -24.2, 1.2, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#F7EBA8';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.ellipse(0, -16, 10, 7.2, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            c.fillStyle = '#5C3D2E';
+            c.beginPath();
+            c.ellipse(0, -18, 3.4, 2, 0, 0, Math.PI * 2);
+            c.fill();
+            c.beginPath();
+            c.arc(0, -14.2, 1.3, 0, Math.PI * 2);
+            c.fill();
+
+            c.fillStyle = '#FFB8D6';
+            c.beginPath();
+            c.ellipse(-20, -18, 5.5, 3.5, 0, 0, Math.PI * 2);
+            c.ellipse(20, -18, 5.5, 3.5, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Laços rosa pastel com textura fofinha nas bases das orelhas
+            drawRibbon(c, -22, -12, 0.9, -0.24);
+            drawRibbon(c, 22, -12, 0.9, 0.24);
+
+            // Rosto branco cremoso da Lumi espiando por baixo do capuz
+            c.fillStyle = '#FFFDF9';
+            c.strokeStyle = '#5C3D2E';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.ellipse(0, 11, 38, 16, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Topinho de cabelo/franja fofo na testa
+            c.fillStyle = '#FFFDF9';
+            c.strokeStyle = '#E5D5CA';
+            c.lineWidth = 1.4;
+            c.beginPath();
+            c.arc(-3.5, -5.5, 5.5, 0, Math.PI * 2);
+            c.arc(3.5, -5.5, 5.5, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            // Olhos grandes castanhos com cílios e brilho de coração
+            [-15, 15].forEach((ex, idx) => {
+                if (blink) {
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 2.6;
+                    c.lineCap = 'round';
+                    c.beginPath();
+                    c.arc(ex, 11, 6.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                    c.stroke();
+                } else if (happy) {
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 2.8;
+                    c.lineCap = 'round';
+                    c.beginPath();
+                    c.arc(ex, 13, 6.5, Math.PI * 1.12, Math.PI * 1.88);
+                    c.stroke();
+                } else {
+                    // Cílios fofos
+                    c.fillStyle = '#5C3D2E';
+                    c.beginPath();
+                    if (idx === 0) {
+                        c.ellipse(ex - 2, 5.5, 8.5, 3.2, -0.25, 0, Math.PI * 2);
+                    } else {
+                        c.ellipse(ex + 2, 5.5, 8.5, 3.2, 0.25, 0, Math.PI * 2);
+                    }
+                    c.fill();
+
+                    c.fillStyle = '#5C3D2E';
+                    c.beginPath();
+                    c.ellipse(ex, 11.5, 7.4, 8.2, 0, 0, Math.PI * 2);
+                    c.fill();
+
+                    drawHeart(c, ex - 2.2, 6.8, 0.72, '#FFFDF9');
+
+                    c.fillStyle = '#FFFDF9';
+                    c.beginPath();
+                    c.arc(ex + 3.4, 14.2, 1.9, 0, Math.PI * 2);
+                    c.fill();
+                }
+            });
+
+            // Narizinho rosa pastel
+            c.fillStyle = '#FFB5CE';
+            c.beginPath();
+            c.ellipse(0, 16, 5.6, 3.6, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Patinhas brancas apoiadas na borda inferior
+            [-31, 31].forEach((px, idx) => {
+                c.save();
+                c.translate(px, 21);
+                c.rotate(idx === 0 ? -0.14 : 0.14);
+                c.fillStyle = '#FFFDF9';
+                c.strokeStyle = '#5C3D2E';
+                c.lineWidth = 2.4;
+                c.beginPath();
+                c.ellipse(0, 0, 11.5, 8.5, 0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                // Dedinhos fofos nas patinhas
+                c.strokeStyle = '#9A6B3F';
+                c.lineWidth = 1.6;
+                c.beginPath();
+                c.moveTo(-4, 2);
+                c.lineTo(-4, 7.5);
+                c.moveTo(4, 2);
+                c.lineTo(4, 7.5);
+                c.stroke();
+                c.restore();
+            });
+
+            c.restore();
+        }
+
+        // --- DESENHO DOS ITENS: URSINHO, BUBBLE TEA, BORBOLETA, ARCO-ÍRIS E NUVEM ---
+        function drawItem(c, type, x, y, radius, angle = 0) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(angle);
+
+            const s = radius / 22;
+            c.scale(s, s);
+
+            if (type === 'bear') {
+                // Ursinho pastel (+10)
+                c.fillStyle = '#D9A77E';
+                c.strokeStyle = '#5C3D2E';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.arc(-13, -12, 6.5, 0, Math.PI * 2);
+                c.arc(13, -12, 6.5, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#F7D6E6';
+                c.beginPath();
+                c.arc(-13, -12, 3.2, 0, Math.PI * 2);
+                c.arc(13, -12, 3.2, 0, Math.PI * 2);
+                c.fill();
+
+                const bodyGrad = c.createRadialGradient(-4, -6, 3, 0, 2, 22);
+                bodyGrad.addColorStop(0, '#F5CFAF');
+                bodyGrad.addColorStop(1, '#D39E72');
+                c.fillStyle = bodyGrad;
+                c.beginPath();
+                c.arc(0, 2, 18.5, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#FFF5E8';
+                c.beginPath();
+                c.ellipse(0, 6.5, 7, 5, 0, 0, Math.PI * 2);
+                c.fill();
+
+                c.fillStyle = '#5C3D2E';
+                c.beginPath();
+                c.arc(-6.5, -1, 2.3, 0, Math.PI * 2);
+                c.arc(6.5, -1, 2.3, 0, Math.PI * 2);
+                c.ellipse(0, 4.8, 2.8, 1.9, 0, 0, Math.PI * 2);
+                c.fill();
+
+                drawRibbon(c, 0, 18, 0.65, 0);
+
+            } else if (type === 'boba') {
+                // Copo de Bubble Tea kawaii pastel (+20)
+                c.fillStyle = '#FF9EC7';
+                c.strokeStyle = '#5C3D2E';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(2.5, -11);
+                c.lineTo(7, -23);
+                c.lineTo(11.5, -21.5);
+                c.lineTo(7, -11);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                const cupGrad = c.createLinearGradient(0, -10, 0, 19);
+                cupGrad.addColorStop(0, '#F7DEC6');
+                cupGrad.addColorStop(1, '#E2B48A');
+                c.fillStyle = cupGrad;
+                c.beginPath();
+                c.moveTo(-12.5, -10);
+                c.lineTo(12.5, -10);
+                c.lineTo(9.5, 17);
+                c.quadraticCurveTo(9, 19.5, 5.5, 19.5);
+                c.lineTo(-5.5, 19.5);
+                c.quadraticCurveTo(-9, 19.5, -9.5, 17);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                // Bolinhas de tapioca no fundo do copo
+                c.fillStyle = '#5C3D2E';
+                const pearls = [
+                    [-4.5, 15.2, 2.2],
+                    [0, 16, 2.3],
+                    [4.5, 15.2, 2.2],
+                    [-2.2, 11.4, 2.0],
+                    [2.5, 11.6, 2.0]
+                ];
+                pearls.forEach(([px, py, pr]) => {
+                    c.beginPath();
+                    c.arc(px, py, pr, 0, Math.PI * 2);
+                    c.fill();
+                    c.fillStyle = '#FFFFFF';
+                    c.beginPath();
+                    c.arc(px - 0.6, py - 0.7, 0.7, 0, Math.PI * 2);
+                    c.fill();
+                    c.fillStyle = '#5C3D2E';
+                });
+
+                // Tampa arredondada pastel
+                c.fillStyle = 'rgba(255, 253, 249, 0.92)';
+                c.beginPath();
+                c.arc(0, -10, 12.5, Math.PI, 0);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                // Rostinho fofo no copo de bubble tea
+                c.fillStyle = '#5C3D2E';
+                c.beginPath();
+                c.arc(-4.5, 1.5, 1.8, 0, Math.PI * 2);
+                c.arc(4.5, 1.5, 1.8, 0, Math.PI * 2);
+                c.fill();
+
+                c.fillStyle = '#FFB8D6';
+                c.beginPath();
+                c.ellipse(-7.2, 3.8, 2.5, 1.5, 0, 0, Math.PI * 2);
+                c.ellipse(7.2, 3.8, 2.5, 1.5, 0, 0, Math.PI * 2);
+                c.fill();
+
+                c.strokeStyle = '#5C3D2E';
+                c.lineWidth = 1.6;
+                c.lineCap = 'round';
+                c.beginPath();
+                c.arc(0, 2.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI);
+                c.stroke();
+
+            } else if (type === 'butterfly') {
+                // Borboleta pastel (+30)
+                c.strokeStyle = '#7A5C8A';
+                c.lineWidth = 2;
+
+                c.fillStyle = '#D7C3F7';
+                c.beginPath();
+                c.moveTo(0, 0);
+                c.bezierCurveTo(-20, -20, -24, 2, -5, 5);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#FFC6E0';
+                c.beginPath();
+                c.moveTo(-4, 4);
+                c.bezierCurveTo(-20, 12, -13, 22, 0, 8);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#D7C3F7';
+                c.beginPath();
+                c.moveTo(0, 0);
+                c.bezierCurveTo(20, -20, 24, 2, 5, 5);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#FFC6E0';
+                c.beginPath();
+                c.moveTo(4, 4);
+                c.bezierCurveTo(20, 12, 13, 22, 0, 8);
+                c.fill();
+                c.stroke();
+
+                c.fillStyle = '#5C3D2E';
+                c.beginPath();
+                c.roundRect(-2.2, -9, 4.4, 18, 2.2);
+                c.fill();
+
+            } else if (type === 'rainbow') {
+                // Arco-íris pastel (+50)
+                const bands = [
+                    { r: 19, color: '#FF9EC7' },
+                    { r: 15.5, color: '#FFD29D' },
+                    { r: 12, color: '#FFF099' },
+                    { r: 8.5, color: '#B8F2C8' },
+                    { r: 5, color: '#B8DCFF' }
+                ];
+
+                c.lineCap = 'round';
+                bands.forEach((b) => {
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 5.2;
+                    c.beginPath();
+                    c.arc(0, 7, b.r, Math.PI, 0);
+                    c.stroke();
+
+                    c.strokeStyle = b.color;
+                    c.lineWidth = 3.2;
+                    c.beginPath();
+                    c.arc(0, 7, b.r, Math.PI, 0);
+                    c.stroke();
+                });
+
+                // Nuvens fofinhas nas duas pontas do arco-íris
+                [-15, 15].forEach((cx) => {
+                    c.fillStyle = '#FFFDF9';
+                    c.strokeStyle = '#5C3D2E';
+                    c.lineWidth = 1.9;
+                    c.beginPath();
+                    c.arc(cx - 3.5, 8.5, 4.5, 0, Math.PI * 2);
+                    c.arc(cx + 3.5, 8.5, 4.5, 0, Math.PI * 2);
+                    c.arc(cx, 6, 5, 0, Math.PI * 2);
+                    c.fill();
+                    c.stroke();
+                });
+
+            } else if (type === 'cloud') {
+                // Nuvem de tempestade (obstáculo no Modo Clássico)
+                const cloudGrad = c.createLinearGradient(0, -16, 0, 16);
+                cloudGrad.addColorStop(0, '#9B8FA8');
+                cloudGrad.addColorStop(1, '#6E637A');
+                c.fillStyle = cloudGrad;
+                c.strokeStyle = '#473E52';
+                c.lineWidth = 2.2;
+
+                c.beginPath();
+                c.arc(-10, 2, 10, Math.PI * 0.5, Math.PI * 1.5);
+                c.arc(0, -6, 12, Math.PI, 0);
+                c.arc(11, 2, 9.5, Math.PI * 1.5, Math.PI * 0.5);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+                c.strokeStyle = '#473E52';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(-8, -3);
+                c.lineTo(-3, 0);
+                c.lineTo(-8, 3);
+                c.moveTo(8, -3);
+                c.lineTo(3, 0);
+                c.lineTo(8, 3);
+                c.stroke();
+
+                c.fillStyle = '#FFE066';
+                c.beginPath();
+                c.moveTo(-2, 9);
+                c.lineTo(4, 9);
+                c.lineTo(0, 15);
+                c.lineTo(5, 15);
+                c.lineTo(-3, 24);
+                c.lineTo(-1, 17);
+                c.lineTo(-5, 17);
+                c.closePath();
+                c.fill();
+            }
+
+            c.restore();
+        }
+
+        function renderStaticIcons() {
+            const previewCanvas = document.getElementById('lumiPreviewCanvas');
+            if (previewCanvas) {
+                const pCtx = previewCanvas.getContext('2d');
+                pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+                drawLumiMascot(pCtx, 70, 74, { scaleX: 1.02, scaleY: 1.02 });
+            }
+
+            const iconMap = [
+                { id: 'icon-bear', type: 'bear' },
+                { id: 'icon-boba', type: 'boba' },
+                { id: 'icon-butterfly', type: 'butterfly' },
+                { id: 'icon-rainbow', type: 'rainbow' }
+            ];
+
+            iconMap.forEach(({ id, type }) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const iCtx = el.getContext('2d');
+                    iCtx.clearRect(0, 0, el.width, el.height);
+                    drawItem(iCtx, type, 16, 16, 13, 0);
+                }
+            });
+        }
+
+        function spawnParticles(x, y, colors, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 55 + Math.random() * 145;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 35,
+                    size: 3.5 + Math.random() * 4.5,
+                    color: colors[i % colors.length],
+                    alpha: 1,
+                    life: 0.55 + Math.random() * 0.3,
+                    maxLife: 0.85
+                });
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color = '#5C3D2E') {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                vy: -55,
+                alpha: 1,
+                life: 0.85
+            });
+        }
+
+        function updateHUD() {
+            hudScoreEl.textContent = score;
+            hudBestEl.textContent = bestScore;
+
+            const hearts = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+            hudLivesEl.textContent = hearts || '♡';
+
+            if (combo > 1) {
+                hudComboEl.textContent = `x${combo}`;
+                hudComboEl.classList.add('active');
+            } else {
+                hudComboEl.classList.remove('active');
+            }
+        }
+
+        function startGame() {
+            audio.init();
+            score = 0;
+            lives = 3;
+            combo = 1;
+            comboTimer = 0;
+            elapsedTime = 0;
+            spawnTimer = 0.35;
+            speedBoostTimer = 0;
+            screenShake = 0;
+
+            fallingItems = [];
+            particles = [];
+            floatingTexts = [];
+
+            lumi.x = width / 2;
+            lumi.targetX = width / 2;
+            lumi.vx = 0;
+            lumi.tilt = 0;
+            lumi.squashX = 1;
+            lumi.squashY = 1;
+            lumi.invulnTimer = 0;
+            lumi.happyTimer = 0;
+
+            gameState = STATE.PLAYING;
+            updateHUD();
+            mobileControlsEl.classList.add('active');
+
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+        }
+
+        function triggerGameOver() {
+            gameState = STATE.GAMEOVER;
+            mobileControlsEl.classList.remove('active');
+            audio.playGameOver();
+
+            let isNewRecord = false;
+            if (score > bestScore) {
+                bestScore = score;
+                isNewRecord = true;
+                try {
+                    localStorage.setItem('umbraverse_gumber_best', bestScore.toString());
+                } catch (e) {
+                    // Ignora erro de armazenamento em modo privado
+                }
+            }
+
+            finalScoreEl.textContent = score;
+            finalBestEl.textContent = bestScore;
+            newRecordBadge.classList.toggle('show', isNewRecord);
+            updateHUD();
+
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function spawnFallingItem() {
+            const difficulty = Math.min(elapsedTime / 75, 1);
+            const roll = Math.random();
+            let type = 'bear';
+            let basePoints = 10;
+            let radius = width < 480 ? 20 : 23;
+
+            if (roll < 0.16 + difficulty * 0.14) {
+                type = 'cloud';
+                basePoints = 0;
+                radius = width < 480 ? 21 : 24;
+            } else if (roll > 0.88) {
+                type = 'rainbow';
+                basePoints = 50;
+                radius = width < 480 ? 21 : 24;
+            } else if (roll > 0.68) {
+                type = 'butterfly';
+                basePoints = 30;
+                radius = width < 480 ? 20 : 23;
+            } else if (roll > 0.40) {
+                type = 'boba';
+                basePoints = 20;
+                radius = width < 480 ? 20 : 23;
+            }
+
+            const margin = radius + 24;
+            const x = margin + Math.random() * Math.max(40, width - margin * 2);
+            const baseSpeed = 150 + difficulty * 165 + Math.random() * 65;
+
+            fallingItems.push({
+                type,
+                x,
+                y: -radius - 16,
+                vx: (Math.random() - 0.5) * 28,
+                vy: baseSpeed,
+                radius,
+                points: basePoints,
+                angle: (Math.random() - 0.5) * 0.25,
+                rotSpeed: (Math.random() - 0.5) * 2.2,
+                wobblePhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function updateBackground(dt) {
+            for (const c of bgClouds) {
+                c.x += c.speed * dt;
+                if (c.x - 90 > width) {
+                    c.x = -90;
+                    c.y = 65 + Math.random() * (height * 0.52);
+                }
+            }
+
+            for (const sp of bgSparkles) {
+                sp.phase += sp.speed * dt;
+            }
+        }
+
+        function updateGame(dt) {
+            elapsedTime += dt;
+
+            if (speedBoostTimer > 0) speedBoostTimer = Math.max(0, speedBoostTimer - dt);
+            if (lumi.invulnTimer > 0) lumi.invulnTimer = Math.max(0, lumi.invulnTimer - dt);
+            if (lumi.happyTimer > 0) lumi.happyTimer = Math.max(0, lumi.happyTimer - dt);
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+
+            if (combo > 1) {
+                comboTimer -= dt;
+                if (comboTimer <= 0) {
+                    combo = 1;
+                    updateHUD();
+                }
+            }
+
+            const moveSpeed = Math.max(420, width * 0.85);
+            if (keys.left) {
+                lumi.targetX -= moveSpeed * dt;
+            }
+            if (keys.right) {
+                lumi.targetX += moveSpeed * dt;
+            }
+
+            const minX = lumi.radiusX + 12;
+            const maxX = width - lumi.radiusX - 12;
+            lumi.targetX = Math.max(minX, Math.min(maxX, lumi.targetX));
+
+            const prevX = lumi.x;
+            const smoothFactor = 1 - Math.exp(-18 * dt);
+            lumi.x += (lumi.targetX - lumi.x) * smoothFactor;
+            lumi.vx = (lumi.x - prevX) / Math.max(dt, 0.001);
+
+            const targetTilt = Math.max(-0.22, Math.min(0.22, lumi.vx * 0.00032));
+            lumi.tilt += (targetTilt - lumi.tilt) * Math.min(1, dt * 14);
+
+            lumi.squashX += (1 - lumi.squashX) * Math.min(1, dt * 12);
+            lumi.squashY += (1 - lumi.squashY) * Math.min(1, dt * 12);
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnFallingItem();
+                const difficulty = Math.min(elapsedTime / 75, 1);
+                spawnTimer = Math.max(0.36, 0.92 - difficulty * 0.46 + Math.random() * 0.22);
+            }
+
+            const speedMultiplier = speedBoostTimer > 0 ? 1.25 : 1;
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                const item = fallingItems[i];
+                item.wobblePhase += dt * 3.2;
+                item.y += item.vy * speedMultiplier * dt;
+                item.x += (item.vx + Math.cos(item.wobblePhase) * 18) * dt;
+                item.angle += item.rotSpeed * dt;
+
+                if (item.x < item.radius + 10) {
+                    item.x = item.radius + 10;
+                    item.vx = Math.abs(item.vx);
+                } else if (item.x > width - item.radius - 10) {
+                    item.x = width - item.radius - 10;
+                    item.vx = -Math.abs(item.vx);
+                }
+
+                const dx = item.x - lumi.x;
+                const dy = item.y - (lumi.y - 4);
+                const hitRX = lumi.radiusX + item.radius * 0.78;
+                const hitRY = lumi.radiusY + item.radius * 0.72;
+                const normDist = (dx * dx) / (hitRX * hitRX) + (dy * dy) / (hitRY * hitRY);
+
+                if (normDist <= 1) {
+                    if (item.type === 'cloud') {
+                        if (lumi.invulnTimer <= 0) {
+                            lives -= 1;
+                            combo = 1;
+                            comboTimer = 0;
+                            lumi.invulnTimer = 1.25;
+                            lumi.squashX = 1.22;
+                            lumi.squashY = 0.8;
+                            screenShake = 9;
+                            audio.playHit();
+                            spawnParticles(item.x, item.y, ['#9B8FA8', '#FFE066', '#E2D4F0'], 16);
+                            spawnFloatingText(item.x, item.y - 16, 'Ai!', '#7A4966');
+                            updateHUD();
+
+                            if (lives <= 0) {
+                                fallingItems.splice(i, 1);
+                                triggerGameOver();
+                                return;
+                            }
+                        }
+                    } else {
+                        const gained = item.points * combo;
+                        score += gained;
+                        lumi.happyTimer = 0.45;
+                        lumi.squashX = 1.16;
+                        lumi.squashY = 0.86;
+
+                        if (item.type === 'butterfly') {
+                            speedBoostTimer = 3.5;
+                        }
+
+                        combo = Math.min(8, combo + 1);
+                        comboTimer = 2.6;
+
+                        audio.playCollect(combo, item.type === 'rainbow' || item.type === 'butterfly' || item.type === 'boba');
+
+                        const palette = item.type === 'rainbow'
+                            ? ['#FF9EC7', '#FFF099', '#B8DCFF', '#FFFDF9']
+                            : item.type === 'butterfly'
+                                ? ['#E2D4F0', '#FFD6E8', '#FFFDF9']
+                                : item.type === 'boba'
+                                    ? ['#F7DEC6', '#FF9EC7', '#FFFDF9']
+                                    : ['#FFD6E8', '#F5CFAF', '#FFFDF9'];
+
+                        spawnParticles(item.x, item.y, palette, item.type === 'rainbow' ? 18 : 12);
+                        spawnFloatingText(
+                            item.x,
+                            item.y - 14,
+                            combo > 1 ? `+${gained} (x${combo})` : `+${gained}`,
+                            '#5C3D2E'
+                        );
+                        updateHUD();
+                    }
+
+                    fallingItems.splice(i, 1);
+                    continue;
+                }
+
+                if (item.y - item.radius > height + 30) {
+                    if (item.type !== 'cloud' && combo > 1) {
+                        combo = 1;
+                        comboTimer = 0;
+                        updateHUD();
+                    }
+                    fallingItems.splice(i, 1);
+                }
+            }
+        }
+
+        function updateEffects(dt) {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 240 * dt;
+                p.life -= dt;
+                p.alpha = Math.max(0, p.life / p.maxLife);
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                ft.alpha = Math.max(0, ft.life / 0.85);
+                if (ft.life <= 0) {
+                    floatingTexts.splice(i, 1);
+                }
+            }
+        }
+
+        function drawBackground() {
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+            bgGrad.addColorStop(0, '#FFE8F3');
+            bgGrad.addColorStop(0.52, '#EFE5FA');
+            bgGrad.addColorStop(1, '#DFF0FF');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            for (const sp of bgSparkles) {
+                const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(sp.phase));
+                ctx.save();
+                ctx.globalAlpha = twinkle;
+                ctx.fillStyle = sp.color;
+                ctx.translate(sp.x, sp.y);
+                const s = sp.size;
+                ctx.beginPath();
+                ctx.moveTo(0, -s * 1.4);
+                ctx.quadraticCurveTo(0, 0, s * 1.4, 0);
+                ctx.quadraticCurveTo(0, 0, 0, s * 1.4);
+                ctx.quadraticCurveTo(0, 0, -s * 1.4, 0);
+                ctx.quadraticCurveTo(0, 0, 0, -s * 1.4);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            for (const c of bgClouds) {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.scale(c.scale, c.scale);
+                ctx.fillStyle = c.tint;
+                ctx.beginPath();
+                ctx.arc(-24, 6, 20, 0, Math.PI * 2);
+                ctx.arc(0, -4, 26, 0, Math.PI * 2);
+                ctx.arc(24, 5, 21, 0, Math.PI * 2);
+                ctx.arc(44, 10, 15, 0, Math.PI * 2);
+                ctx.roundRect(-34, 6, 88, 20, 10);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            const meadowY = height - 42;
+            const meadowGrad = ctx.createLinearGradient(0, meadowY, 0, height);
+            meadowGrad.addColorStop(0, 'rgba(235, 222, 250, 0.72)');
+            meadowGrad.addColorStop(1, 'rgba(255, 224, 238, 0.92)');
+            ctx.fillStyle = meadowGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, meadowY + 10);
+            ctx.quadraticCurveTo(width * 0.25, meadowY - 8, width * 0.5, meadowY + 6);
+            ctx.quadraticCurveTo(width * 0.75, meadowY + 20, width, meadowY + 4);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function render() {
+            ctx.save();
+            if (screenShake > 0) {
+                const sx = (Math.random() - 0.5) * screenShake;
+                const sy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(sx, sy);
+            }
+
+            drawBackground();
+
+            if (gameState === STATE.PLAYING || gameState === STATE.GAMEOVER) {
+                for (const item of fallingItems) {
+                    drawItem(ctx, item.type, item.x, item.y, item.radius, item.angle);
+                }
+
+                const blink = Math.sin(elapsedTime * 3.1) > 0.96;
+                drawLumiMascot(ctx, lumi.x, lumi.y, {
+                    scaleX: lumi.squashX,
+                    scaleY: lumi.squashY,
+                    tilt: lumi.tilt,
+                    blink,
+                    happy: lumi.happyTimer > 0,
+                    invuln: lumi.invulnTimer > 0
+                });
+
+                for (const p of particles) {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                for (const ft of floatingTexts) {
+                    ctx.save();
+                    ctx.globalAlpha = ft.alpha;
+                    ctx.font = '700 18px Fredoka, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = '#FFFDF9';
+                    ctx.strokeText(ft.text, ft.x, ft.y);
+                    ctx.fillStyle = ft.color;
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const rawDt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+            const dt = Math.min(rawDt, 0.05);
+
+            updateBackground(dt);
+
+            if (gameState === STATE.PLAYING) {
+                updateGame(dt);
+            }
+
+            updateEffects(dt);
+            render();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function handlePointerMove(clientX) {
+            if (gameState !== STATE.PLAYING) return;
+            const rect = canvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            lumi.targetX = relX;
+            lumi.x += (lumi.targetX - lumi.x) * 0.45;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.cancelable) e.preventDefault();
+            audio.init();
+            isPointerDown = true;
+            handlePointerMove(e.clientX);
+        }, { passive: false });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (e.cancelable) e.preventDefault();
+            if (isPointerDown || e.pointerType === 'mouse') {
+                handlePointerMove(e.clientX);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault();
+            audio.init();
+            if (e.touches.length > 0) {
+                isPointerDown = true;
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.cancelable) e.preventDefault();
+            if (e.touches.length > 0) {
+                handlePointerMove(e.touches[0].clientX);
+            }
+        }, { passive: false });
+
+        window.addEventListener('pointerup', () => {
+            isPointerDown = false;
+        });
+
+        window.addEventListener('touchend', () => {
+            isPointerDown = false;
+        });
+
+        // Controles de toque nos botões ‹ e › do celular
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+
+        btnLeft.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            audio.init();
+            keys.left = true;
+        });
+        btnLeft.addEventListener('pointerup', () => { keys.left = false; });
+        btnLeft.addEventListener('pointerleave', () => { keys.left = false; });
+        btnLeft.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            audio.init();
+            keys.left = true;
+        }, { passive: false });
+        btnLeft.addEventListener('touchend', () => { keys.left = false; });
+
+        btnRight.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            audio.init();
+            keys.right = true;
+        });
+        btnRight.addEventListener('pointerup', () => { keys.right = false; });
+        btnRight.addEventListener('pointerleave', () => { keys.right = false; });
+        btnRight.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            audio.init();
+            keys.right = true;
+        }, { passive: false });
+        btnRight.addEventListener('touchend', () => { keys.right = false; });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = true;
+            } else if ((e.key === ' ' || e.key === 'Enter') && gameState !== STATE.PLAYING) {
+                startGame();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = false;
+            }
+        });
+
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+
+        document.getElementById('btn-back-menu').addEventListener('click', () => {
+            gameState = STATE.MENU;
+            mobileControlsEl.classList.remove('active');
+            gameOverScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            if (gameState === STATE.PLAYING) {
+                gameState = STATE.MENU;
+                mobileControlsEl.classList.remove('active');
+                startScreen.classList.remove('hidden');
+            } else if (gameState === STATE.MENU) {
+                startScreen.classList.add('hidden');
+                mobileControlsEl.classList.add('active');
+                gameState = STATE.PLAYING;
+                lastFrameTime = performance.now();
+            }
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            const isMuted = audio.toggleMute();
+            document.getElementById('icon-sound-on').style.display = isMuted ? 'none' : 'block';
+            document.getElementById('icon-sound-off').style.display = isMuted ? 'block' : 'none';
+            if (!isMuted) {
+                audio.playCollect(1, false);
+            }
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            renderStaticIcons();
+            updateHUD();
+
+            // Gera automaticamente uma versão PNG 512x512 para iOS/Android ao salvar na tela inicial
+            try {
+                const iconCanvas = document.createElement('canvas');
+                iconCanvas.width = 512;
+                iconCanvas.height = 512;
+                const iCtx = iconCanvas.getContext('2d');
+
+                const bg = iCtx.createLinearGradient(0, 0, 512, 512);
+                bg.addColorStop(0, '#FFD6E8');
+                bg.addColorStop(0.5, '#E7D6F7');
+                bg.addColorStop(1, '#CFE6FF');
+                iCtx.fillStyle = bg;
+                iCtx.fillRect(0, 0, 512, 512);
+
+                drawLumiMascot(iCtx, 256, 305, { scaleX: 3.45, scaleY: 3.45 });
+
+                const pngUrl = iconCanvas.toDataURL('image/png');
+                const appleLink = document.getElementById('apple-touch-icon');
+                if (appleLink) appleLink.href = pngUrl;
+            } catch (e) {
+                // Mantém fallback para icon.svg
+            }
+
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
